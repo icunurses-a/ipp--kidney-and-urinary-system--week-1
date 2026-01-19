@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHD 2702: Renal & Urinary System Exam</title>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --accent: #ff0055;
+            --success: #00ff88;
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --card-elevation: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Prevent text selection for app-like feel */
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px; /* For 3D effects */
+        }
+
+        /* Animated Elevation Background */
+        .bg-grid {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: rotateX(60deg);
+            animation: gridMove 20s linear infinite;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% { transform: rotateX(60deg) translateY(0); }
+            100% { transform: rotateX(60deg) translateY(50px); }
+        }
+
+        /* App Container */
+        .app-container {
+            width: 95vw;
+            height: 90vh;
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Split Screen: Question Area | Status Area */
+            gap: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Panels */
+        .panel {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--card-elevation);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left Panel: Questions */
+        .question-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            color: var(--text-main);
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .option-btn.correct {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 0, 85, 0.2);
+            border-color: var(--accent);
+            animation: shake 0.4s;
+        }
+
+        /* Right Panel: Status & Controls */
+        .status-area {
+            gap: 20px;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+            margin: 10px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+        .stat-val { font-size: 1.5rem; font-weight: bold; display: block;}
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+
+        .controls {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-danger { background: var(--accent); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); }
+        .btn:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        .settings-group {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .settings-title { font-size: 0.9rem; color: var(--primary); margin-bottom: 10px; text-transform: uppercase;}
+        
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Switch Toggle */
+        .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(14px); }
+
+        /* --- FX Features --- */
+        
+        /* 1. Focus Mode (Dimming) */
+        body.focus-mode .app-container {
+            box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85);
+            z-index: 50;
+        }
+        body.focus-mode .question-area {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+        }
+
+        /* 2. Laser Line */
+        #laser-line {
+            position: fixed;
+            background: var(--accent);
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            box-shadow: 0 0 10px var(--accent);
+            transition: opacity 0.2s;
+        }
+        #laser-line.h { height: 2px; width: 100vw; left: 0; transform: translateY(-50%); }
+        #laser-line.v { width: 2px; height: 100vh; top: 0; transform: translateX(-50%); }
+
+        /* 3. Flashlight */
+        #flashlight-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 40;
+            background: radial-gradient(circle 150px at var(--x, 50%) var(--y, 50%), transparent 0%, rgba(0,0,0,0.95) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        body.flashlight-on #flashlight-layer { opacity: 1; }
+
+        /* Rationale Modal */
+        .rationale-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(58, 123, 213, 0.2);
+            border-left: 4px solid var(--secondary);
+            border-radius: 4px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Pause Overlay */
+        #pause-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            display: none;
+        }
+        #pause-overlay h1 { font-size: 4rem; color: var(--text-muted); }
+
+        /* End Screen */
+        #end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15,23,42,0.98);
+            z-index: 300;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+        @keyframes pop { 50% { transform: scale(1.1); } }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .app-container { grid-template-columns: 1fr; grid-template-rows: 1fr auto; overflow-y: auto; display: block; }
+            .panel { margin-bottom: 20px; min-height: 50vh; }
+            .options-grid { grid-template-columns: 1fr; }
+            .timer-display { font-size: 3rem; }
+            body { overflow: auto; display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div id="flashlight-layer"></div>
+    <div id="laser-line"></div>
+
+    <!-- Main App -->
+    <div class="app-container" id="app-interface">
+        
+        <!-- Split Screen Left: Question -->
+        <section class="panel question-area">
+            <div style="margin-bottom:10px; color:var(--text-muted); font-size:0.9rem;">
+                Question <span id="q-current">1</span> / <span id="q-total">50</span>
+            </div>
+            <div class="question-text" id="question-text">Loading...</div>
+            
+            <div class="options-grid" id="options-container">
+                <!-- Options injected via JS -->
+            </div>
+
+            <div class="rationale-box" id="rationale-box">
+                <strong>Rational:</strong> <span id="rationale-text"></span>
+            </div>
+        </section>
+
+        <!-- Split Screen Right: Status & Controls -->
+        <section class="panel status-area">
+            <div>
+                <h2 style="text-align:center; color:var(--text-muted); margin-bottom:5px;">Time Remaining</h2>
+                <div class="timer-display" id="timer">00:00</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-val" style="color:var(--success)" id="score-correct">0</span>
+                    <span class="stat-label">Correct</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-val" style="color:var(--accent)" id="score-wrong">0</span>
+                    <span class="stat-label">Wrong</span>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-title">Visual Focus Settings</div>
+                
+                <div class="toggle-row">
+                    <span>Focus Mode (Dim)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-focus">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>Flashlight (Mouse)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-flashlight">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>Laser Line</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-laser">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>Laser Orientation</span>
+                    <button class="btn btn-outline" style="padding: 2px 10px; font-size: 0.7rem;" onclick="toggleLaserDir()">Switch H/V</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-outline" onclick="toggleFullScreen()">Full Screen</button>
+                <button class="btn btn-primary" onclick="pauseExam()">Pause Exam</button>
+                <button class="btn btn-danger" onclick="endExam()">End Exam</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay">
+        <h1>PAUSED</h1>
+        <p style="margin-top:20px; color:white;">Click Resume to continue</p>
+        <button class="btn btn-primary" style="margin-top:30px; font-size:1.2rem;" onclick="resumeExam()">Resume</button>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen">
+        <h1 style="font-size: 3rem; margin-bottom: 20px; background: linear-gradient(45deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Exam Complete!</h1>
+        <div class="timer-display" id="final-score" style="color:white">0%</div>
+        <p style="color:var(--text-muted); margin-bottom: 30px;">Great job reviewing the material.</p>
+        <button class="btn btn-primary" onclick="location.reload()">Restart Exam</button>
+    </div>
+
+    <script>
+        /* --- 50 MCQs based on the Document --- */
+        const rawQuestions = [
+            { q: "What is the primary function of the kidneys?", options: ["Digestion of nutrients", "Excretion of metabolic wastes and fluid balance", "Production of platelets", "Storage of calcium"], a: 1, r: "Kidneys excrete wastes and regulate fluid, electrolytes, and acid-base balance." },
+            { q: "Which hormone is produced by the kidneys to control blood pressure?", options: ["Insulin", "Erythropoietin", "Renin", "Cortisol"], a: 2, r: "Renin is produced to control blood pressure; Erythropoietin stimulates RBC production." },
+            { q: "What is the normal Glomerular Filtration Rate (GFR)?", options: ["50–80 L/day", "135–180 L/day", "200–250 L/day", "10–20 L/day"], a: 1, r: "Normal GFR is approximately 135–180 liters per day." },
+            { q: "What percentage of water is reabsorbed in the tubules?", options: ["50%", "75%", "99%", "90%"], a: 2, r: "Approximately 99% of water is reabsorbed, leaving 1–1.5 L of urine to be excreted." },
+            { q: "Glomerulonephritis is defined as inflammation of which structure?", options: ["Renal pelvis", "Ureters", "Glomeruli", "Loop of Henle"], a: 2, r: "Glomerulonephritis is the inflammation of the glomeruli." },
+            { q: "Which is NOT a clinical feature of Glomerulonephritis?", options: ["Proteinuria", "Hematuria", "Hypotension", "Edema"], a: 2, r: "Hypertension is a feature, not hypotension. Edema, proteinuria, and hematuria are common." },
+            { q: "Acute Glomerulonephritis often follows which type of infection?", options: ["E. coli", "Group A Streptococcus", "Influenza", "Staphylococcus"], a: 1, r: "It often occurs 7-10 days after an infection with group A streptococcus." },
+            { q: "Which drug class is used as an antibiotic in Glomerulonephritis treatment?", options: ["Diuretics", "Antibiotics", "Immunosuppressives", "Antihypertensives"], a: 1, r: "Antibiotics are used to overcome bacterial infection triggers." },
+            { q: "Renal Failure is the inability to maintain:", options: ["Glucose levels only", "Electrolyte and fluid balance", "Heart rate", "Respiratory rate"], a: 1, r: "RF results in an inability to maintain electrolyte/fluid balance and excrete nitrogenous wastes." },
+            { q: "Prerenal failure is caused by:", options: ["Kidney stones", "Glomerulonephritis", "Decreased blood flow to the kidney", "Tumors"], a: 2, r: "Prerenal failure is caused by decreased blood flow (e.g., shock, hemorrhage)." },
+            { q: "Postrenal failure is caused by:", options: ["Viral infection", "Obstruction of urine flow", "Sepsis", "Autoimmune disease"], a: 1, r: "Postrenal failure is caused by obstruction of urine flow by calculi, prostatic enlargement, or tumors." },
+            { q: "Oliguria refers to:", options: ["Excessive urine output", "Painful urination", "Decreased urine volume", "Blood in urine"], a: 2, r: "Oliguria is a clinical feature of RF characterized by decreased urine volume." },
+            { q: "Which laboratory value is elevated in Renal Failure?", options: ["Hemoglobin", "Blood Urea Nitrogen (BUN)", "Sodium", "Calcium"], a: 1, r: "BUN and serum creatinine are typically elevated in renal failure." },
+            { q: "What is the primary goal of treating Renal Failure?", options: ["Increase blood pressure", "Maintain blood flow and urine output", "Stop all fluid intake", "Increase potassium"], a: 1, r: "The primary treatment goal is to maintain blood flow through the kidney and adequate urine output." },
+            { q: "Diuretics primarily function by:", options: ["Increasing fluid reabsorption", "Blocking sodium reabsorption", "Increasing glucose absorption", "Blocking protein synthesis"], a: 1, r: "Most diuretics increase urine output by blocking sodium reabsorption." },
+            { q: "Where do Thiazide diuretics mainly act?", options: ["Loop of Henle", "Collecting tubule", "Distal convoluted tubule", "Glomerulus"], a: 2, r: "Thiazides act mainly in the distal convoluted tubule by inhibiting the Na+/Cl- cotransporter." },
+            { q: "Which is a common adverse effect of Thiazides?", options: ["Hyperkalemia", "Hypokalemia", "Hypermagnesemia", "Weight gain"], a: 1, r: "Hypokalemia is a common side effect, along with hyponatremia and hypomagnesemia." },
+            { q: "Hydrochlorothiazide is indicated for:", options: ["Hypotension", "Hypertension and CHF", "Hypercalcemia", "Diabetes Insipidus (Neurogenic)"], a: 1, r: "Indicated for Hypertension, CHF, Nephrolithiasis, and Nephrogenic diabetes insipidus." },
+            { q: "Where do Loop diuretics act?", options: ["Descending limb", "Loop of Henle", "Proximal tubule", "Ureter"], a: 1, r: "Loop diuretics (e.g., Furosemide) prevent Na+ reabsorption in the loop of Henle." },
+            { q: "Furosemide inhibits which transporter?", options: ["Na+/Cl- cotransporter", "Na+/K+/2Cl- transporter", "Na+ channel", "K+ channel"], a: 1, r: "Furosemide inhibits the Na+/K+/2Cl- transporter in the loop of Henle." },
+            { q: "Loop diuretics are indicated for:", options: ["Chronic constipation", "Acute pulmonary edema", "Mild hypertension only", "Renal stones"], a: 1, r: "Indicated for acute pulmonary edema, oliguria due to acute renal failure, and resistant CHF." },
+            { q: "Which diuretic class is 'K+-Sparing'?", options: ["Thiazides", "Loop diuretics", "Aldosterone-receptor antagonists", "Osmotic diuretics"], a: 2, r: "K+-Sparing agents like Spironolactone are aldosterone-receptor antagonists." },
+            { q: "Spironolactone acts in the:", options: ["Glomerulus", "Loop of Henle", "Collecting tubule", "Urethra"], a: 2, r: "It acts in the collecting tubule to inhibit Na+ reabsorption and K+ excretion." },
+            { q: "What is a major side effect of K+-Sparing diuretics?", options: ["Hyperkalemia", "Hypokalemia", "Hypercalcemia", "Hyponatremia"], a: 0, r: "Hyperkalemia and acidosis are key side effects of K+-Sparing agents." },
+            { q: "Non-pharmacological intervention for fluid retention includes:", options: ["Increasing salt intake", "Sodium restriction (<2-3g/day)", "Drinking 5L water", "Vigorous exercise"], a: 1, r: "Sodium restriction (less than 2-3g/day) is a key non-pharmacological intervention." },
+            { q: "Water restriction in renal management is typically:", options: ["Unrestricted", "Less than 1L/day", "More than 5L/day", "Exactly 2L/day"], a: 1, r: "Water restriction is typically less than 1L per day." },
+            { q: "Acute urinary retention is treated with:", options: ["Diuretics", "Urethral catheterization", "Antibiotics", "Surgery immediately"], a: 1, r: "Acute urinary retention is treated with urethral catheterization." },
+            { q: "Which drug class is used for Urinary Retention (alpha blockers)?", options: ["Doxazosin", "Oxybutynin", "Spironolactone", "Furosemide"], a: 0, r: "Alpha-blockers like Doxazosin and Prazosin are used for urinary retention." },
+            { q: "Which drug is a Parasympathomimetic used for urinary retention?", options: ["Atropine", "Bethanechol", "Prazosin", "Furosemide"], a: 1, r: "Bethanechol is a parasympathomimetic used to treat retention." },
+            { q: "Urinary incontinence is the inability to:", options: ["Produce urine", "Prevent discharge of urine", "Filter blood", "Regulate blood pressure"], a: 1, r: "Incontinence is the inability to prevent the discharge of urine." },
+            { q: "Which type of incontinence involves leakage during physical stress?", options: ["True incontinence", "Stress incontinence", "Urge incontinence", "Overflow incontinence"], a: 1, r: "Stress incontinence involves leakage due to pressure (coughing, sneezing)." },
+            { q: "Oxybutynin belongs to which drug class?", options: ["Alpha-blockers", "Antimuscarinics", "Diuretics", "Antibiotics"], a: 1, r: "Oxybutynin is an antimuscarinic used for urge incontinence." },
+            { q: "The sympathetic nervous system uses which abbreviation?", options: ["PNS", "SNS", "CNS", "ANS"], a: 1, r: "SNS stands for Sympathetic Nervous System." },
+            { q: "What does CKD stand for?", options: ["Chronic Kidney Disease", "Chronic Kidney Deficit", "Cardiac Kidney Disease", "Complete Kidney Damage"], a: 0, r: "CKD stands for Chronic Kidney Disease." },
+            { q: "What does UTI stand for?", options: ["Upper Tract Infection", "Urinary Tract Infection", "Urethral Tract Inflammation", "Urinary Tissue Injury"], a: 1, r: "UTI stands for Urinary Tract Infection." },
+            { q: "Which ion represents Potassium?", options: ["Na+", "K+", "Cl-", "Mg2+"], a: 1, r: "K+ is the symbol for Potassium Ion." },
+            { q: "Which ion represents Chloride?", options: ["Na+", "K+", "Cl-", "Ca2+"], a: 2, r: "Cl- is the symbol for Chloride Ion." },
+            { q: "Erythropoietin stimulates production of:", options: ["Platelets", "Red blood cells", "White blood cells", "Plasma"], a: 1, r: "Erythropoietin stimulates bone marrow production of red blood cells." },
+            { q: "Which metabolic function do kidneys perform?", options: ["Gluconeogenesis", "Glycogenolysis", "Protein synthesis", "Lipolysis"], a: 0, r: "Kidneys perform gluconeogenesis and metabolize drugs/endogenous substances." },
+            { q: "Intrarenal failure is caused by:", options: ["Shock", "Renal diseases", "Obstruction", "Dehydration"], a: 1, r: "Intrarenal failure is caused by damage within the kidney (renal diseases)." },
+            { q: "Nursing role includes monitoring:", options: ["Hair color", "Serum creatinine and BUN", "Toenail growth", "Eye pressure"], a: 1, r: "Nurses monitor serum creatinine, BUN, and electrolytes." },
+            { q: "Orthostatic hypotension can be caused by:", options: ["Fluid overload", "Hypovolemia (from diuretics)", "Kidney stones", "High sodium"], a: 1, r: "Hypovolemia can cause orthostatic hypotension or light-headedness." },
+            { q: "Hyperuricemia is a side effect of:", options: ["Diuretics (Thiazides/Loops)", "K+-Sparing agents", "Antibiotics", "Beta-blockers"], a: 0, r: "Thiazides and loop diuretics can cause hyperuricemia." },
+            { q: "Thiazides decrease urinary excretion of:", options: ["Potassium", "Calcium", "Sodium", "Magnesium"], a: 1, r: "Thiazides decrease urinary calcium excretion (good for calcium stones)." },
+            { q: "Metabolic alkalosis may occur with:", options: ["K+-Sparing agents", "Loop diuretics", "ACE inhibitors", "Calcium channel blockers"], a: 1, r: "Loop diuretics may cause metabolic alkalosis due to increased hydrogen secretion." },
+            { q: "Resistant hypertension is often treated with:", options: ["More loop diuretics", "Aldosterone antagonists", "Insulin", "Vitamins"], a: 1, r: "Resistant hypertension often responds well to aldosterone antagonists." },
+            { q: "Which assessment indicates fluid retention?", options: ["Daily weight loss", "Edema and increased weight", "Dry skin", "Decreased blood pressure"], a: 1, r: "Edema and increased daily weight indicate fluid retention." },
+            { q: "Which intervention is used for End-Stage Renal Disease?", options: ["Diet restriction only", "Dialysis or Transplantation", "More water", "Antibiotics"], a: 1, r: "Dialysis and Renal Transplantation are treatments for severe renal failure." },
+            { q: "Gluconeogenesis is the production of:", options: ["Glucose", "Urine", "Protein", "Salt"], a: 0, r: "Gluconeogenesis is the creation of glucose from non-carbohydrate sources." }
+        ];
+
+        /* --- State Management --- */
+        let questions = [];
+        let currentQIndex = 0;
+        let score = { correct: 0, wrong: 0 };
+        let timerInterval;
+        let timeRemaining = 60 * 60; // 60 minutes in seconds
+        let isPaused = false;
+        let laserHorizontal = true;
+
+        /* --- Initialization --- */
+        function init() {
+            // Shuffle Questions
+            questions = shuffleArray([...rawQuestions]);
+            // Shuffle Options for each question
+            questions.forEach(q => {
+                q.options = shuffleArray(q.options.map((opt, i) => ({ text: opt, originalIndex: i })));
+                // Update correct index to match the shuffled options array index
+                // We need to find which shuffled object has originalIndex === q.a
+                q.correctIndex = q.options.findIndex(o => o.originalIndex === q.a);
+            });
+
+            document.getElementById('q-total').innerText = questions.length;
+            startTimer();
+            loadQuestion();
+            setupEventListeners();
+        }
+
+        /* --- Logic: Question Handling --- */
+        function loadQuestion() {
+            const q = questions[currentQIndex];
+            document.getElementById('q-current').innerText = currentQIndex + 1;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            document.getElementById('rationale-box').style.display = 'none';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = opt.text;
+                btn.onclick = () => handleAnswer(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, btnElement) {
+            // Prevent multiple clicks
+            if (document.querySelector('.option-btn.correct') || document.querySelector('.option-btn.wrong')) return;
+
+            const q = questions[currentQIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                score.correct++;
+                document.getElementById('score-correct').innerText = score.correct;
+            } else {
+                btnElement.classList.add('wrong');
+                buttons[q.correctIndex].classList.add('correct'); // Show correct answer
+                score.wrong++;
+                document.getElementById('score-wrong').innerText = score.wrong;
+                
+                // Rule: Not to repeat MCQ unless wrong answered
+                // If wrong, we push this question object to the END of the queue
+                questions.push(q);
+                document.getElementById('q-total').innerText = questions.length;
+            }
+
+            // Show Rational
+            const ratBox = document.getElementById('rationale-box');
+            document.getElementById('rationale-text').innerText = q.r;
+            ratBox.style.display = 'block';
+
+            // Wait then Next
+            setTimeout(() => {
+                currentQIndex++;
+                if (currentQIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    endExam();
+                }
+            }, 3000); // 3 seconds to read rationale
+        }
+
+        /* --- Logic: Timer --- */
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isPaused) {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    if (timeRemaining <= 0) endExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const s = (timeRemaining % 60).toString().padStart(2, '0');
+            const display = document.getElementById('timer');
+            display.innerText = `${m}:${s}`;
+            
+            // Visual warning for last minute
+            if(timeRemaining < 60) display.style.color = '#ff0055';
+            else display.style.color = 'var(--primary)';
+        }
+
+        function pauseExam() {
+            isPaused = true;
+            document.getElementById('pause-overlay').style.display = 'flex';
+        }
+
+        function resumeExam() {
+            isPaused = false;
+            document.getElementById('pause-overlay').style.display = 'none';
+        }
+
+        function endExam() {
+            clearInterval(timerInterval);
+            document.getElementById('app-interface').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'flex';
+            
+            const total = score.correct + score.wrong;
+            const percentage = total === 0 ? 0 : Math.round((score.correct / total) * 100);
+            document.getElementById('final-score').innerText = `${percentage}%`;
+            
+            startCelebration();
+        }
+
+        /* --- Features: Visuals & FX --- */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        // Focus Mode
+        document.getElementById('toggle-focus').addEventListener('change', (e) => {
+            document.body.classList.toggle('focus-mode', e.target.checked);
+        });
+
+        // Flashlight
+        document.getElementById('toggle-flashlight').addEventListener('change', (e) => {
+            document.body.classList.toggle('flashlight-on', e.target.checked);
+        });
+        
+        // Laser
+        document.getElementById('toggle-laser').addEventListener('change', (e) => {
+            const laser = document.getElementById('laser-line');
+            laser.style.opacity = e.target.checked ? '1' : '0';
+        });
+
+        function toggleLaserDir() {
+            const laser = document.getElementById('laser-line');
+            laserHorizontal = !laserHorizontal;
+            laser.className = laserHorizontal ? 'h' : 'v';
+        }
+
+        // Mouse Tracking
+        document.addEventListener('mousemove', (e) => {
+            // Flashlight
+            document.body.style.setProperty('--x', e.clientX + 'px');
+            document.body.style.setProperty('--y', e.clientY + 'px');
+
+            // Laser
+            const laser = document.getElementById('laser-line');
+            if (document.getElementById('toggle-laser').checked) {
+                if (laserHorizontal) {
+                    laser.style.top = e.clientY + 'px';
+                } else {
+                    laser.style.left = e.clientX + 'px';
+                }
+            }
+        });
+
+        function setupEventListeners() {
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'Escape' && document.getElementById('pause-overlay').style.display !== 'flex') {
+                    pauseExam();
+                }
+            });
+        }
+
+        /* --- Celebration Effects --- */
+        function startCelebration() {
+            const colors = ['#00d2ff', '#3a7bd5', '#ff0055', '#00ff88', '#ffff00'];
+            for(let i=0; i<100; i++) {
+                createConfetti(colors);
+            }
+        }
+
+        function createConfetti(colors) {
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + 'vw';
+            conf.style.top = -10 + 'px';
+            conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            conf.style.opacity = Math.random();
+            document.body.appendChild(conf);
+            
+            setTimeout(() => conf.remove(), 5000);
+        }
+
+        // Start App
+        init();
+
+    </script>
+</body>
+</html>
